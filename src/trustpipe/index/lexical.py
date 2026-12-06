@@ -79,7 +79,9 @@ class LexicalIndex:
         scores = np.zeros(count, dtype=np.float64)
         average = float(self.lengths.mean()) or 1.0
         norm = K1 * (1 - B + B * self.lengths / average)
-        for term in set(terms(query)):
+        # In sorted order: a set of strings is ordered by a hash that differs between
+        # processes, and the order of a float sum decides its last bits.
+        for term in sorted(set(terms(query))):
             index = self.vocabulary.get(term)
             if index is None:
                 continue

@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 from collections.abc import Callable
 from pathlib import Path
 
@@ -95,6 +98,30 @@ def test_bm25_ranks_rare_matches_first_and_round_trips(tmp_path: Path) -> None:
     index.save(tmp_path)
     assert LexicalIndex.load(tmp_path).search("registry trust", 3) == ranked
     assert LexicalIndex.build([]).search("anything", 3) == []
+
+
+def test_bm25_scores_are_the_same_in_every_process() -> None:
+    # Python orders a set of strings by a hash that changes from process to process, and a
+    # sum of floats depends on its order: a query of many terms must still score the same.
+    script = (
+        "from trustpipe.index.lexical import LexicalIndex;"
+        "words = [f'w{i}' for i in range(30)];"
+        "texts = [' '.join(words[:n]) + ' tail' * n for n in range(1, 31)];"
+        "print(LexicalIndex.build(texts).search(' '.join(words), 30))"
+    )
+    printed = set()
+    for seed in ("0", "1", "2", "3"):
+        environment = {**os.environ, "PYTHONHASHSEED": seed}
+        ran = subprocess.run(
+            [sys.executable, "-c", script],
+            env=environment,
+            capture_output=True,
+            text=True,
+            check=True,
+        )
+        printed.add(ran.stdout)
+    assert len(printed) == 1
+    assert printed.pop().startswith("[(")
 
 
 def test_dense_indexes_switch_to_hnsw_above_the_exact_limit() -> None:
