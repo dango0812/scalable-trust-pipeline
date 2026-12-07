@@ -1,0 +1,57 @@
+name: Claude
+
+on:
+  issue_comment:
+    types: [created]
+  pull_request_review_comment:
+    types: [created]
+  pull_request_review:
+    types: [submitted]
+  issues:
+    types: [opened, assigned]
+
+permissions:
+  contents: read
+
+jobs:
+  claude:
+    # Runs only when an issue, a comment or a review mentions @claude. The action also refuses
+    # anyone without write access, so outside comments on this public repository cannot start
+    # a run. Needs the Claude GitHub App on the repository and the CLAUDE_CODE_OAUTH_TOKEN
+    # secret (from `claude setup-token`).
+    name: claude
+    if: >-
+      (github.event_name == 'issue_comment' &&
+        contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review_comment' &&
+        contains(github.event.comment.body, '@claude')) ||
+      (github.event_name == 'pull_request_review' &&
+        contains(github.event.review.body, '@claude')) ||
+      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') ||
+        contains(github.event.issue.title, '@claude')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      id-token: write # exchanged for the Claude GitHub App's short-lived token
+      actions: read # lets Claude read the CI results of a pull request
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      # uv on PATH, so Claude can run the same gates as CI before it pushes.
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          # Bash is limited to the gates scripts/check.sh runs, one by one or all together.
+          claude_args: |
+            --allowedTools
+              "Bash(sh scripts/check.sh)"
+              "Bash(uv sync:*)"
+              "Bash(uv run ruff:*)"
+              "Bash(uv run mypy:*)"
+              "Bash(uv run pytest:*)"
