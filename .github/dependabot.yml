@@ -1,4 +1,6 @@
 # Weekly dependency updates, grouped so each ecosystem opens one pull request.
+# A release is taken only once it is a week old, so a compromised version that is pulled within
+# days never reaches a pull request; security updates are not held back.
 # Commit prefixes keep Dependabot's pull request titles valid Conventional Commits.
 version: 2
 updates:
@@ -6,6 +8,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: build
       include: scope
@@ -17,6 +21,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 7
     commit-message:
       prefix: ci
       include: scope
