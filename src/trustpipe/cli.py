@@ -3,11 +3,16 @@
 Every command prints one JSON line describing the run (stage, records, outputs, counts,
 duration), so runs can be compared and later collected as metrics. Ids are printed in
 their text form ("sha256:<hex>").
+
+Both streams are written in UTF-8 on every platform, so a program that reads the JSON line
+reads the same bytes everywhere.
 """
 
 import argparse
 import dataclasses
+import io
 import json
+import sys
 import time
 from collections.abc import Callable, Sequence
 from datetime import UTC, datetime, timedelta
@@ -310,7 +315,21 @@ COMMANDS: dict[str, Callable[[argparse.Namespace], dict[str, Any]]] = {
 }
 
 
+def _write_utf8() -> None:
+    """Make stdout and stderr UTF-8, whatever the platform would choose.
+
+    Windows gives a pipe or a file the ANSI code page of the machine. A passage, a source
+    address or a path with a character outside it then fails the command at its last line,
+    after all the work is done, and a program that reads the JSON line as UTF-8 misreads
+    the rest.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(encoding="utf-8")
+
+
 def main(argv: Sequence[str] | None = None) -> int:
+    _write_utf8()
     args = _parser().parse_args(argv)
     started = time.perf_counter()
     report = COMMANDS[args.command](args)
