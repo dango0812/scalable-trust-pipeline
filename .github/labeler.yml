@@ -1,0 +1,61 @@
+# Labels for workflows/labeler.yml: the layer a pull request touches, from the files it
+# changes, and its kind, from the type at the start of its branch name (<type>/<description>).
+archive:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/archive/**", "tests/archive/**"]
+bronze:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/bronze/**", "tests/bronze/**"]
+silver:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/silver/**", "tests/silver/**"]
+gold:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/gold/**", "tests/gold/**", "config/gold.toml"]
+index:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/index/**", "tests/index/**"]
+identity:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/identity/**", "tests/identity/**"]
+lake:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/lake/**", "tests/lake/**"]
+runtime:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/runtime/**", "tests/runtime/**"]
+trust:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/trust/**", "tests/trust/**", "config/sources.toml"]
+cli:
+  - changed-files:
+      - any-glob-to-any-file: ["src/trustpipe/cli.py", "src/trustpipe/__main__.py"]
+samples:
+  - changed-files:
+      - any-glob-to-any-file: ["samples/**"]
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file: ["pyproject.toml", "uv.lock"]
+
+feat:
+  - head-branch: ["^feat/"]
+fix:
+  - head-branch: ["^fix/"]
+perf:
+  - head-branch: ["^perf/"]
+refactor:
+  - head-branch: ["^refactor/"]
+test:
+  - head-branch: ["^test/"]
+docs:
+  - head-branch: ["^docs/"]
+build:
+  - head-branch: ["^build/", "^dependabot/uv/"]
+ci:
+  - head-branch: ["^ci/", "^dependabot/github_actions/"]
+chore:
+  - head-branch: ["^chore/"]
+revert:
+  - head-branch: ["^revert/"]
+style:
+  - head-branch: ["^style/"]
